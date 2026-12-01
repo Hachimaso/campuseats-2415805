@@ -449,11 +449,31 @@ a.card:hover {
   }
 }
 
+.status-steps {
+  display: flex;
+  gap: 0.4rem;
+  list-style: none;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.status-steps li {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #eef0f3;
+  font-size: 0.8rem;
+}
+.status-steps li.done {
+  background: var(--green);
+  color: #fff;
+}
+
 /* Vendor Card Hover & Selection Styles */
-a.card.vendor-card, 
+a.card.vendor-card,
 button.card.vendor-card {
   border: 2px solid transparent;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 /* Hover state: light green border */

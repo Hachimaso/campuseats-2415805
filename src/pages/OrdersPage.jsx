@@ -1,7 +1,13 @@
-import { useCart } from "../hooks/useCart.js";
+import { useMyOrders } from "../hooks/useMyOrders.js";
+import { Loading, ErrorMessage } from "../components/Status.jsx";
+import OrderStatus from "../components/OrderStatus.jsx";
+import OrderActions from "../components/OrderActions.jsx";
 
 function OrdersPage() {
-  const { orders } = useCart();
+  const { orders, loading, error } = useMyOrders();
+
+  if (loading) return <Loading />;
+  if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />;
 
   if (!orders || orders.length === 0) {
     return <p className="muted">No past orders yet.</p>;
@@ -9,18 +15,29 @@ function OrdersPage() {
 
   return (
     <section>
-      <h2 className="section-title">My Orders</h2>
-      <div className="orders-list">
+      <h2 className="section-title">My orders</h2>
+      <p className="muted">Status updates appear here live.</p>
+      <ul className="order-list">
         {orders.map((order) => (
-          <div key={order.id} className="card" style={{ marginBottom: "1rem" }}>
-            <h3>Order #{order.id.slice(-4)}</h3>
-            <p><strong>Name:</strong> {order.name}</p>
-            <p><strong>Mahallah:</strong> {order.mahallah}</p>
-            <p><strong>Pickup Time:</strong> {order.pickupTime}</p>
-            <p><strong>Total Paid:</strong> RM {order.total.toFixed(2)}</p>
-          </div>
+          <li key={order.id} className="card">
+            <p className="cart-name">
+              {order.vendorName} · pickup {order.pickupTime}
+            </p>
+            <p className="muted">
+              {order.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}
+            </p>
+            <p className="muted">
+              Placed{" "}
+              {order.createdAt
+                ? order.createdAt.toDate().toLocaleString("en-MY")
+                : "just now"}
+            </p>
+            <p className="price">RM {order.total.toFixed(2)}</p>
+            <OrderStatus status={order.status} />
+            {order.status === "Received" && <OrderActions order={order} />}
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

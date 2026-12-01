@@ -2,30 +2,30 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../hooks/useAuth.js";
 
+function formatRemaining(specialEndsAt) {
+  if (!specialEndsAt?.toMillis) return "Offer ended";
+  const diff = specialEndsAt.toMillis() - Date.now();
+  if (diff <= 0) return "Offer ended";
+
+  const hours = Math.floor(diff / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+  return `${hours}h ${minutes}m ${seconds}s remaining`;
+}
+
 function SpecialBanner({ specialItem, vendorId }) {
   const { user } = useAuth();
-  const [timeLeft, setTimeLeft] = useState(getTimeRemaining());
-
-  function getTimeRemaining() {
-    const now = new Date();
-    const endTime = new Date();
-    endTime.setHours(22, 0, 0, 0);
-
-    const diff = endTime - now;
-    if (diff <= 0) return "Offer ended";
-
-    const hours = Math.floor(diff / (1000 * 60 * 60));
-    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-    return `${hours}h ${minutes}m ${seconds}s remaining`;
-  }
+  const [timeLeft, setTimeLeft] = useState(() =>
+    formatRemaining(specialItem?.specialEndsAt),
+  );
 
   useEffect(() => {
+    setTimeLeft(formatRemaining(specialItem?.specialEndsAt));
     const timerId = setInterval(() => {
-      setTimeLeft(getTimeRemaining());
+      setTimeLeft(formatRemaining(specialItem?.specialEndsAt));
     }, 1000);
     return () => clearInterval(timerId);
-  }, []);
+  }, [specialItem?.specialEndsAt]);
 
   if (!specialItem || !vendorId) return null;
 

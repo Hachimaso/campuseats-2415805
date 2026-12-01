@@ -15,3 +15,15 @@ Main benefit is its reusability. Writing it as a small component so that it coul
 # Week 2 Reflection
 
 # Week 3 Reflection
+
+# Week 4 Reflection
+
+# Week 5 Reflection
+
+# Week 6 Reflection
+
+1. Explain, step by step, what happens from the moment you click
+Place order until the new order appears on your Orders page.
+Name the functions in your own code that run, and say why you
+never call setOrders yourself.
+//
