@@ -30,3 +30,10 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - I asked Gemini to help me debug a component for its error and assist me find a way to link "Today's Special" display to its vendor.
 - I kept its suggestion of how the code should be as it is more organised.
 - The AI didn't get anything wrong—but it recommends a code longer than it is necessary.
+
+## Week 5
+
+- Tool(s): Gemini
+- I asked Gemini to assist me in implementing my personal feature to only show in a logged in state
+- I kept its suggestions and its way of implementation
+- I managed to figure out how to shorten the AIs implementation to avoid making the code too complicated

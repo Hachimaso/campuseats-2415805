@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router"; // 1. Import Link from react-router
+import { Link } from "react-router";
+import { useAuth } from "../hooks/useAuth.js";
 
 function SpecialBanner({ specialItem, vendorId }) {
-  // 2. Accept vendorId prop
+  const { user } = useAuth();
   const [timeLeft, setTimeLeft] = useState(getTimeRemaining());
 
   function getTimeRemaining() {
@@ -16,7 +17,6 @@ function SpecialBanner({ specialItem, vendorId }) {
     const hours = Math.floor(diff / (1000 * 60 * 60));
     const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
     const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
     return `${hours}h ${minutes}m ${seconds}s remaining`;
   }
 
@@ -24,14 +24,24 @@ function SpecialBanner({ specialItem, vendorId }) {
     const timerId = setInterval(() => {
       setTimeLeft(getTimeRemaining());
     }, 1000);
-
     return () => clearInterval(timerId);
   }, []);
 
   if (!specialItem || !vendorId) return null;
 
+  if (!user) {
+    return (
+      <div className="card special-banner" style={{ marginBottom: "1rem" }}>
+        <p style={{ margin: 0 }}>
+          ⭐ <Link to="/login">Log in to see today's special</Link>
+        </p>
+      </div>
+    );
+  }
+
+  const displayName = user.displayName || user.email;
+
   return (
-    // 3. Wrap banner in Link to /vendor/:vendorId
     <Link
       to={`/vendor/${vendorId}`}
       style={{ textDecoration: "none", color: "inherit", display: "block" }}
@@ -48,7 +58,7 @@ function SpecialBanner({ specialItem, vendorId }) {
         }}
       >
         <h3 style={{ margin: 0, color: "#137333" }}>
-          ⭐ Today's Daily Special!
+          ⭐ Today's special for {displayName}
         </h3>
         <p style={{ margin: "0.5rem 0" }}>
           <strong>{specialItem.name}</strong> - RM{" "}
