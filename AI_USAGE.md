@@ -37,3 +37,15 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - I asked Gemini to assist me in implementing my personal feature to only show in a logged in state
 - I kept its suggestions and its way of implementation
 - I managed to figure out how to shorten the AIs implementation to avoid making the code too complicated
+
+## Week 6
+
+- Tool(s): Gemini
+- I asked Gemini to assist me in navigating the firebase firestore console which I am confused of its role
+- It helped me understand the firebase better and how we can directly see the data through it
+
+## Week 7
+
+- Tool(s): Gemini
+- I asked Gemini again to assist me with navigating the firestore console for the update rules and publishing it
+- It also helped me tested the rules playground as I was completely confused by how it works
