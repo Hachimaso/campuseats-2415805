@@ -32,4 +32,3 @@ describe("ProtectedRoute", () => {
     expect(screen.getByText("Orders page")).toBeInTheDocument();
   });
 });
-c
