@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { validateCheckout } from "../validation.js";
 
 const MAHALLAHS = [
   "Ali",
@@ -12,28 +13,7 @@ const MAHALLAHS = [
   "Zubair",
 ];
 
-function validate(values) {
-  const errors = {};
-  if (values.name.trim().length < 3)
-    errors.name = "Enter your name (at least 3 characters).";
-  if (!values.mahallah) errors.mahallah = "Please select a mahallah.";
-  if (!values.pickupTime) {
-    errors.pickupTime = "Please select a pickup time.";
-  } else {
-    const [hours, minutes] = values.pickupTime.split(":").map(Number);
-    if (
-      hours < 7 ||
-      (hours === 7 && minutes < 0) ||
-      hours > 22 ||
-      (hours === 22 && minutes > 0)
-    ) {
-      errors.pickupTime = "Please select a time between 07:00 and 22:00.";
-    }
-  }
-  return errors;
-}
-
-function CheckoutForm({ defaultName = '', onPlaceOrder }) {
+function CheckoutForm({ defaultName = "", onPlaceOrder }) {
   const [values, setValues] = useState({
     name: defaultName,
     mahallah: "",
@@ -46,15 +26,17 @@ function CheckoutForm({ defaultName = '', onPlaceOrder }) {
     setValues((prev) => ({ ...prev, [name]: value }));
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
-    const found = validate(values);
-    setErrors(found);
+  function handleSubmit(e) {
+    e.preventDefault();
+    const nextErrors = validateCheckout(values);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
 
-    // Call onPlaceOrder if no validation errors are found
-    if (Object.keys(found).length === 0) {
-      onPlaceOrder(values);
-    }
+    onSubmit({
+      name: values.name.trim(),
+      mahallah: values.mahallah,
+      pickupTime: values.pickupTime,
+    });
   }
 
   return (

@@ -1,4 +1,5 @@
-import { useCart } from "../hooks/useCart.js";
+import { memo } from 'react'
+import { useCart } from '../hooks/useCart.js'
 
 function MenuItemCard({ item }) {
   const { addToCart } = useCart();
@@ -24,4 +25,4 @@ function MenuItemCard({ item }) {
   );
 }
 
-export default MenuItemCard;
+export default memo(MenuItemCard);

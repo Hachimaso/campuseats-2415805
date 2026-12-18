@@ -1,28 +1,18 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../hooks/useAuth.js";
-
-function formatRemaining(specialEndsAt) {
-  if (!specialEndsAt?.toMillis) return "Offer ended";
-  const diff = specialEndsAt.toMillis() - Date.now();
-  if (diff <= 0) return "Offer ended";
-
-  const hours = Math.floor(diff / (1000 * 60 * 60));
-  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-  return `${hours}h ${minutes}m ${seconds}s remaining`;
-}
+import { formatRemaining } from "../features.js";
 
 function SpecialBanner({ specialItem, vendorId }) {
   const { user } = useAuth();
   const [timeLeft, setTimeLeft] = useState(() =>
-    formatRemaining(specialItem?.specialEndsAt),
+    formatRemaining(specialItem?.specialEndsAt?.toMillis?.()),
   );
 
   useEffect(() => {
-    setTimeLeft(formatRemaining(specialItem?.specialEndsAt));
+    setTimeLeft(formatRemaining(specialItem?.specialEndsAt?.toMillis?.()));
     const timerId = setInterval(() => {
-      setTimeLeft(formatRemaining(specialItem?.specialEndsAt));
+      setTimeLeft(formatRemaining(specialItem?.specialEndsAt?.toMillis?.()));
     }, 1000);
     return () => clearInterval(timerId);
   }, [specialItem?.specialEndsAt]);

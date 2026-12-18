@@ -1,3 +1,7 @@
+Live URL: https://campuseats-2415805.web.app
+
+
+
 # Week 1 reflection
 
 1. What is the difference between building a UI imperatively (plain DOM code) and declaratively (React)?
@@ -92,3 +96,21 @@ match /orders/{orderId} {
 //
 
 Hiding vendor or admin buttons in React with conditional rendering or RoleRoute only changes what appears in the user interface—it does not protect the underlying Firestore database. Because the Firebase configuration and Firestore SDK run client-side in the user's browser, any student can open Chrome DevTools (F12) and execute updateDoc() or deleteDoc() directly against any collection path.
+
+
+## Week 8
+
+### 1. My Tests (What They Check and What Bugs They Catch)
+
+* **`validation.test.js` (`validateCheckout`):** This unit test checks that a complete order returns no errors, an empty form reports all three missing fields (`name`, `mahallah`, `pickupTime`), and an out-of-hours pickup time like `23:15` is rejected with the opening-hours message. It catches regressions in the pure checkout validation logic—such as accidentally changing the opening hours boundary from `07:00`–`22:00` or breaking the required-field checks—before a user can submit an invalid order[cite: 8].
+* **`MenuItemCard.test.jsx` (`MenuItemCard`):** This component test verifies that the item name and price render with two decimals (e.g., `RM 7.50`), clicking **Add to cart** calls `addToCart` with the exact item object (using a mocked `useCart` hook), and a sold-out item disables the button. It catches UI regressions such as broken currency formatting, a disconnected click handler, or allowing students to add unavailable food to their cart[cite: 9].
+* **`ProtectedRoute.test.jsx` (`ProtectedRoute`):** This routing test mocks `useAuth` to verify that a guest (`user: null`) trying to visit `/orders` is redirected to the login page, while a signed-in user sees the orders page. It catches authentication guard bugs where unauthenticated visitors could accidentally reach protected routes or signed-in users get trapped in a redirect loop[cite: 10].
+* **`features.test.js` (`formatRemaining` — Daily Special Countdown):** Using `vi.useFakeTimers()` to lock the system clock, this test checks three cases: `2h 5m 0s remaining`, under one minute (`0h 0m 45s remaining`), and an expired timestamp returning `"Offer ended"`. It catches time-math errors (like off-by-one hours/minutes or showing negative countdown values) on the Daily Special banner.
+
+### 2. Deployment Steps, Live URL, and One Problem Fixed
+
+To deploy CampusEats, I installed `firebase-tools`, signed in with `firebase login`, and ran `firebase init hosting` selecting my existing `campuseats-2415805` project, setting `dist` as the public directory, and enabling the single-page app rewrite (`"source": "**", "destination": "/index.html"`) in `firebase.json` alongside `"firestore": { "rules": "firestore.rules" }`. I then added `"deploy": "npm run build && firebase deploy"` to `package.json` and ran `npm run deploy`, which built the Vite production bundle with separate lazy-loaded chunks (`DashboardPage`, `AdminPage`, `SeedPage`) and uploaded both the app and security rules to Firebase Hosting. My live URL is `https://campuseats-2415805.web.app`, and deep links like `/orders` load directly because of the rewrite rule. One problem I hit during deployment was a missing `"build"` script in `package.json` when running `npm run deploy`, followed by a white screen on the live site showing `ReferenceError: values is not defined`; I fixed both by restoring `"build": "vite build"` in `package.json` and cleaning up the stray `validateCheckout(values)` call in `CheckoutForm.jsx` before redeploying.
+
+### 3. One Decision From Weeks 5–8 I Would Make Differently
+
+If I were starting Weeks 5–8 over, I would design the Firestore schema with `approved` and `ownerUid` fields and write `src/services/` exports consistently from the very beginning instead of retrofitting them in Week 7. Waiting until Week 7 to introduce `where('approved', '==', true)` caused my existing Week 6 vendors to disappear until I re-ran `seedDemoData`, and refactoring `vendors.js` accidentally dropped `subscribeToSpecial`, which broke the homepage until I restored it. Planning the full role-based schema and keeping a checklist of shared service exports up front—along with setting up Vitest unit tests earlier—would have saved time debugging missing exports and broken builds across weeks.
